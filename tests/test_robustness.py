@@ -333,8 +333,30 @@ def test_landing_links_the_canonical_forms_essay():
     # The guide it summarizes is linked too
     assert "docs/canonical-forms.md" in rendered
     # Section numbering stays contiguous after the insertion
-    for numeral in ("I.", "II.", "III.", "IV.", "V.", "VI.", "VII."):
+    for numeral in ("I.", "II.", "III.", "IV.", "V.", "VI.", "VII.", "VIII."):
         assert f'<div class="roman">{numeral}</div>' in rendered, numeral
+
+
+def test_landing_examples_run(tmp_path, monkeypatch):
+    """The page's code is what people paste first, so run each block as shown."""
+    import html
+    import re
+
+    page = (REPO_ROOT / "templates" / "landing.html").read_text(encoding="utf-8")
+    blocks = re.findall(r'data-file="([^"]+)".*?<pre>(.*?)</pre>', page, flags=re.S)
+    assert len(blocks) == 4
+    for name, body in blocks:
+        (tmp_path / name).mkdir()
+        monkeypatch.chdir(tmp_path / name)
+        exec(compile(html.unescape(re.sub(r"<[^>]+>", "", body)), name, "exec"), {})
+
+
+def test_landing_links_to_its_own_sections():
+    import re
+
+    page = (REPO_ROOT / "templates" / "landing.html").read_text(encoding="utf-8")
+    ids = set(re.findall(r'\bid="([^"]+)"', page))
+    assert set(re.findall(r'href="#([^"]+)"', page)) <= ids
 
 
 def test_landing_keeps_the_two_measurements_apart():
@@ -351,7 +373,7 @@ def test_landing_keeps_the_two_measurements_apart():
     )
     # Each number stays in its own section, and the structural one says so
     assert "auto-merge precision" in rendered
-    assert "A separate measurement from the resolution numbers above" in rendered
+    assert "A separate measurement from the resolution numbers below" in rendered
 
 
 def test_spiritwriter_ai_vhost_serves_its_standalone_pages():
