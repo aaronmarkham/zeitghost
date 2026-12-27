@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>spiritwriter: what is the same, what happened, who was allowed</title>
-<meta name="description" content="Agents that have never met can agree on what is the same, what happened, and who was allowed to do it. A local-first Python library for computed identity, provable traces, scoped delegation and content-addressed memory. No service to run. Apache 2.0." />
+<meta name="description" content="You already trust Git to name a commit without asking a server. spiritwriter does the same for facts, permissions and history, so agents from different teams and companies can agree without sharing a database. A Python library that writes files. Apache 2.0." />
 <meta property="og:title" content="spiritwriter: what is the same, what happened, who was allowed" />
-<meta property="og:description" content="Agents that have never met can agree on what is the same, what happened, and who was allowed to do it. A local-first Python library for computed identity, provable traces, scoped delegation and content-addressed memory. No service to run. Apache 2.0." />
+<meta property="og:description" content="You already trust Git to name a commit without asking a server. spiritwriter does the same for facts, permissions and history, so agents from different teams and companies can agree without sharing a database. A Python library that writes files. Apache 2.0." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://spiritwriter.ai/" />
 <meta property="og:image" content="https://spiritwriter.ai/static/images/spirit-animals/spirit.svg" />
 <meta property="og:site_name" content="spiritwriter" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="spiritwriter: what is the same, what happened, who was allowed" />
-<meta name="twitter:description" content="Agents that have never met can agree on what is the same, what happened, and who was allowed to do it. A local-first Python library for computed identity, provable traces, scoped delegation and content-addressed memory. No service to run. Apache 2.0." />
+<meta name="twitter:description" content="You already trust Git to name a commit without asking a server. spiritwriter does the same for facts, permissions and history, so agents from different teams and companies can agree without sharing a database. A Python library that writes files. Apache 2.0." />
 <meta name="twitter:image" content="https://spiritwriter.ai/static/images/spirit-animals/spirit.svg" />
 <link rel="canonical" href="https://spiritwriter.ai/" />
 <link rel="icon" type="image/x-icon" href="/static/favicon.ico" />
@@ -1084,12 +1084,12 @@
       <span style="color:var(--ink-faint)">a library, not a service</span>
     </div>
 
-    <h1 class="display">Agents that have never met can agree on what is the same, what happened, and who was <em>allowed</em> to do it.</h1>
+    <h1 class="display">You already trust Git to name a commit <em>without asking a server.</em></h1>
 
     <div class="hero-grid">
       <div>
         <p class="hero-lede">
-          No central authority needed. spiritwriter is a <em>local-first</em> Python library for computed identity, provable traces, scoped delegation and content-addressed memory. No service to run, and no data handed over.
+          spiritwriter does the same for facts, permissions and history. Agents from different teams and companies can agree on what is the same, what happened and who was allowed to do it, <em>without agreeing on whose database to use.</em>
         </p>
         <div class="cta-row">
           <button type="button" class="copy-install" aria-label="Copy install command">
@@ -1106,7 +1106,7 @@
       </div>
 
       <aside class="hero-marginalia">
-        The answer is worked out from the data itself, or carries its own proof. Whoever holds the data can check it, <em>offline and years later</em>.
+        No database to run. It's a Python library that writes files: on your disk, or in an <em>S3 bucket you already have.</em>
       </aside>
     </div>
   </section>
@@ -1115,41 +1115,45 @@
   <section class="spread" id="why">
     <div class="section-head reveal">
       <div class="roman">I.</div>
-      <h2>Take out <em>the middle.</em></h2>
-      <div class="folio">folio i — the four questions</div>
+      <h2>You've written <em>this before.</em></h2>
+      <div class="folio">folio i — the parts everyone rebuilds</div>
     </div>
 
-    <div class="manifesto reveal">
-      <div class="left">
-        <p class="lede">Put two agents on the same problem and they soon disagree about basics.</p>
-      </div>
-      <div class="body">
-        <p>Are these two records one person? Did that step really run, or does the log only say so? Was this agent allowed to read that file? What did we learn last week?</p>
-        <p>The usual answer is to put something in the middle: a registry that hands out IDs, a logging service everyone trusts, a hosted memory that holds everyone's data. Then every agent depends on it, and has to take its word.</p>
-        <p>spiritwriter settles each question from the data instead.</p>
-      </div>
-    </div>
+    <p class="section-lede reveal">Look through a few of your services. Some of these are probably in there, each one slightly different.</p>
 
-    <table class="ends-table reveal" style="margin-top:2.5rem">
+    <table class="ends-table reveal">
       <tbody>
         <tr>
-          <td class="problem"><a href="#exact">Is this the same thing?</a></td>
-          <td class="gives"><strong>Worked out from the content,</strong> not handed out by a registry.</td>
+          <td class="problem">A function that tidies records before comparing them</td>
+          <td class="gives">Two services tidy them differently, so one customer ends up with two IDs. <strong>One canonical form gives everyone the same ID.</strong> <a href="#exact">See how</a></td>
         </tr>
         <tr>
-          <td class="problem"><a href="#happened">What happened?</a></td>
-          <td class="gives"><strong>Every step is chained</strong> to the one before by its hash.</td>
+          <td class="problem">A run ID and a table of log rows</td>
+          <td class="gives">Anyone who can write to the table can change what happened. <strong>Chain each step to the last, and an edit shows.</strong> <a href="#happened">See how</a></td>
         </tr>
         <tr>
-          <td class="problem"><a href="#allowed">Who was allowed to do it?</a></td>
-          <td class="gives"><strong>Keys, scopes and limits</strong> travel with the work.</td>
+          <td class="problem">A token that says what a job may do</td>
+          <td class="gives">Whoever receives it has to call you to check it, and can't safely pass on half of it. <strong>Let the proof travel with the token, and each handoff narrow it.</strong> <a href="#allowed">See how</a></td>
         </tr>
         <tr>
-          <td class="problem"><a href="#learned">What did we learn?</a></td>
-          <td class="gives"><strong>Knowledge is stored</strong> under the hash of what it says.</td>
+          <td class="problem">A bucket or folder keyed by hash</td>
+          <td class="gives">You build it again for the next project, with a different layout. <strong>Use one store, on disk or in S3.</strong> <a href="#learned">See how</a></td>
         </tr>
       </tbody>
     </table>
+
+    <div class="manifesto reveal" style="margin-top:3.4rem">
+      <div class="left">
+        <p class="lede">So somebody builds a platform.</p>
+      </div>
+      <div class="body">
+        <p>One service hands out the IDs, keeps the log and checks the permissions. It works well while everyone is inside it.</p>
+        <p>Then an agent turns up from outside: a vendor's, a customer's, the company you just bought. It can't see your tables, and it has no reason to take your word for what's in them. You can give it an account and an integration. Then you do that again for the next one, while it asks the same of you.</p>
+        <p><strong>The platform is out of date before it's finished, because the work has already crossed its edge.</strong></p>
+        <p>If the answer can be checked from the data, nobody has to own the middle. Each side keeps its own files and does its own checking, and they still agree.</p>
+        <p>If all your agents work for one team, behind one database, use the database. This is for when they don't.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ===== II. CANONICAL FORMS ===== -->
