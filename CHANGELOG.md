@@ -5,7 +5,7 @@ All notable changes to `zeitghost` are documented here. The format follows [Keep
 ## [Unreleased]
 
 ### Changed
-- The spiritwriter.ai landing page starts from what a service engineer already has (Git, log tables, tokens, hashed buckets) and where a shared platform stops working. Then it follows the README: four questions (is this the same thing, what happened, who was allowed, what did we learn), each with an example. The examples run as tests.
+- The spiritwriter.ai landing page opens with provenance that relies on no outside system. It starts from what a service engineer already has (Git, log tables, tokens, hashed buckets) and where a shared platform stops working. Then it follows the README: four questions (is this the same thing, what happened, who was allowed, what did we learn), each with an example. The examples run as tests.
 
 ## [0.1.0] — 2026-05-31
 
