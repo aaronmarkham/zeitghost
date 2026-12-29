@@ -169,7 +169,7 @@
   }
   nav.primary .gh:hover { background: var(--ink); color: var(--parchment-light); }
 
-  @media (max-width: 880px) {
+  @media (max-width: 1020px) {
     nav.primary ul li:not(:last-child) { display: none; }
   }
 
@@ -1222,7 +1222,7 @@ theirs = [<span class="str">"Geodesy"</span>, <span class="str">"Surveying"</spa
         <ul>
           <li><span class="k">claude code</span><span>hooks record the main agent, its subagents and every tool call. <a href="https://github.com/aaronmarkham/spiritwriter-core/blob/main/skills/claude-code/SKILL.md">Set it up</a></span></li>
           <li><span class="k">kiro</span><span>sessions in the IDE and the CLI. Tool calls are off until you turn them on, and telling subagents apart isn't confirmed yet. <a href="https://github.com/aaronmarkham/spiritwriter-core/blob/main/docs/kiro.md">Set it up</a></span></li>
-          <li><span class="k">private</span><span>a prompt is kept as a hash and a length. A tool's input becomes a hash and a short summary, which can include search terms and file paths, so treat a trace as private.</span></li>
+          <li><span class="k">private</span><span>a prompt is kept as a hash and a length. A tool's input becomes a hash and a short summary, which can include search terms, file paths, web addresses and its description of a command, so treat a trace as private.</span></li>
         </ul>
       </div>
       <div class="code-block reveal" data-file="trace.py" tabindex="0" role="region" aria-label="Python example: trace.py">
@@ -1256,7 +1256,7 @@ events[<span class="num">0</span>][<span class="str">"task"</span>] = <span clas
         <h3>Hand over the work, not the keys to everything.</h3>
         <p>A token carries the decryption keys, scopes, capabilities and budget for one job. Before it decrypts anything, the store checks that the token hasn't expired, may read, and covers the scope.</p>
         <p>An agent can pass on part of what it was given, signing with its own key. A valid chain can only narrow what's allowed, and anyone who trusts the first key can check all of it.</p>
-        <p>That check is yours to make. The store doesn't check signatures, and a token works for whoever holds it, so run <code>verify_cap_chain</code> and <code>authorize_chain</code> on one that was passed on. The budget is a limit for each token, not for all of them together, and whoever runs the job enforces it.</p>
+        <p>That check is yours to make. The store doesn't check the token's signature, and a token works for whoever holds it, so run <code>verify_cap_chain</code> and <code>authorize_chain</code> on one that was passed on. The budget is a limit for each token, not for all of them together, and whoever runs the job enforces it.</p>
         <p><strong>Privacy is a setting.</strong> The same shard can be:</p>
         <ul>
           <li><span class="k">public</span><span>signed, for anyone to read and check.</span></li>
@@ -1348,14 +1348,14 @@ print(store.hydrate([ref]))     <span class="com"># ready to go in a prompt</spa
 
     <div class="proof reveal">
       <article class="proof-card sealed">
-        <div class="posture">● maximum privacy</div>
+        <div class="posture">● private</div>
         <div class="domain">frio.help</div>
         <h3><em>frio</em>: find someone, without being seen looking</h3>
-        <p>Families search for an incarcerated relative. Searches are stored encrypted, and the service opens them only to check the rosters and send alerts.</p>
+        <p>Families look for an incarcerated relative without installing a jail's own app. Rosters are checked for them, and they get an alert.</p>
         <a class="visit" href="https://frio.help">visit ↗</a>
       </article>
       <article class="proof-card public">
-        <div class="posture">● maximum transparency</div>
+        <div class="posture">● public</div>
         <div class="domain">news.spiritwriter.ai</div>
         <h3><em>news</em>: every variant, traced to its source</h3>
         <p>Articles are broken into facts and rewritten across the spectrum, and every variant links back to its source. You can follow a fact as it mutates.</p>
