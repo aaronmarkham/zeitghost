@@ -22,7 +22,7 @@
     # no_log hides the key, so the name has to say what is wrong.
     - name: Check there is a valid ZEITGHOST_SIGNING_KEY (64 hex characters), as this node requires signing
       ansible.builtin.assert:
-        that: (vault_zeitghost_signing_key | default('')) is regex('^\s*[0-9a-fA-F]{64}\s*$')
+        that: (vault_zeitghost_signing_key | default('')) is regex('^[0-9a-fA-F]{64}\s*$')
       when: zeitghost_require_signing | default(0) | bool
       no_log: true
 

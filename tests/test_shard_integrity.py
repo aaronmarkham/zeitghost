@@ -132,6 +132,44 @@ def test_shard_signed_with_seed_verifies_and_round_trips(tmp_path):
         assert shard.verify(pub) is True
 
 
+def test_legacy_import_signs_and_refuses_without_a_required_key(tmp_path, monkeypatch):
+    import sys
+    from types import ModuleType, SimpleNamespace
+    import scripts.import_legacy_dump as legacy
+    from zeitghost.shards import init_store
+
+    row = {"id": 1, "is_variant": False, "url": "https://e.com/old", "title": "Old",
+           "political_bias_score": 0.5}
+
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def cursor(self, **kw): return self
+        def execute(self, sql): pass
+        def fetchall(self): return [row]
+        def close(self): pass
+
+    pg, extras = ModuleType("psycopg2"), ModuleType("psycopg2.extras")
+    calls = []
+    pg.connect = lambda url: calls.append(url) or Conn()
+    extras.RealDictCursor = SimpleNamespace
+    monkeypatch.setitem(sys.modules, "psycopg2", pg)
+    monkeypatch.setitem(sys.modules, "psycopg2.extras", extras)
+    monkeypatch.setenv("ZEITGHOST_SHARD_STORE", str(tmp_path / "shards"))
+    monkeypatch.setenv("ZEITGHOST_REQUIRE_SIGNING", "1")
+
+    monkeypatch.setattr(legacy, "resolve_signing_seed", lambda: None)
+    with pytest.raises(RuntimeError, match="Signing is required"):
+        legacy.import_from_db("db")
+    assert not calls
+
+    seed = os.urandom(32)
+    monkeypatch.setattr(legacy, "resolve_signing_seed", lambda: seed)
+    assert legacy.import_from_db("db")["written"] == 1
+    shards = list(init_store(tmp_path / "shards").iter_all())
+    assert len(shards) == 2 and all(s.verify(_pubkey(seed)) for s in shards)
+
+
 def test_tampered_signature_fails_verify(tmp_path):
     """Flipping a byte of the signature must make verify() reject it — guards
     against a future regression that signs the wrong payload."""

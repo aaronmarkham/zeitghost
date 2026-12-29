@@ -131,8 +131,8 @@ jobs:
           VAULT_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           VAULT_NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
           # Ed25519 shard-signing seed (64 hex chars). Set the repo secret with
-          # `gh secret set ZEITGHOST_SIGNING_KEY`. Empty until then — env.j2
-          # defaults it to '' so the deploy renders and ingest stays unsigned.
+          # `gh secret set ZEITGHOST_SIGNING_KEY`. Without it, the deploy
+          # stops on a node that requires signing. On others, ingest stays unsigned.
           VAULT_ZEITGHOST_SIGNING_KEY: ${{ secrets.ZEITGHOST_SIGNING_KEY }}
         run: |
           TARGET="${{ inputs.target || 'us-ny1' }}"
