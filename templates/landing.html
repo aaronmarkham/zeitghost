@@ -1106,7 +1106,7 @@
       </div>
 
       <aside class="hero-marginalia">
-        It writes files: on your disk, or in an S3 bucket you already have. It can show who signed something, and whether it has changed since. <em>It can't show whether they were right.</em>
+        It writes files on your disk, and can share them through an S3 bucket you already have. With a signature and a key you already trust, it can show who signed something and whether it has changed since. <em>It can't show whether they were right.</em>
       </aside>
     </div>
   </section>
@@ -1125,19 +1125,19 @@
       <tbody>
         <tr>
           <td class="problem">A function that tidies records before comparing them</td>
-          <td class="gives">Two services tidy them differently, so one customer ends up with two IDs. <strong>One canonical form gives everyone the same ID.</strong> <a href="#exact">See how</a></td>
+          <td class="gives">Two services tidy them differently, so one customer ends up with two IDs. <strong>Normalize them the same way, and everyone gets the same signature.</strong> <a href="#exact">See how</a></td>
         </tr>
         <tr>
           <td class="problem">A run ID and a table of log rows</td>
-          <td class="gives">Anyone who can write to the table can change what happened. <strong>Chain each step to the last, and an edit shows.</strong> <a href="#happened">See how</a></td>
+          <td class="gives">Anyone who can write to the table can change what happened. <strong>Chain each step to the last, keep the latest hash somewhere else, and an edit shows.</strong> <a href="#happened">See how</a></td>
         </tr>
         <tr>
           <td class="problem">A token that says what a job may do</td>
-          <td class="gives">Whoever receives it has to call you to check it, and can't safely pass on half of it. <strong>Let the proof travel with the token, and each handoff narrow it.</strong> <a href="#allowed">See how</a></td>
+          <td class="gives">Whoever receives it has to call you to check it, and passing on part of it takes a new one from you. <strong>Use a signed chain of tokens. It carries its own proof, and each one can allow no more than the one before.</strong> <a href="#allowed">See how</a></td>
         </tr>
         <tr>
           <td class="problem">A bucket or folder keyed by hash</td>
-          <td class="gives">You build it again for the next project, with a different layout. <strong>Use one store, on disk or in S3.</strong> <a href="#learned">See how</a></td>
+          <td class="gives">You build it again for the next project, with a different layout. <strong>Use one store on disk, and share from it through S3 or IPFS.</strong> <a href="#learned">See how</a></td>
         </tr>
       </tbody>
     </table>
@@ -1282,7 +1282,7 @@ events[<span class="num">0</span>][<span class="str">"task"</span>] = <span clas
       <div class="code-narrative reveal">
         <h3>Hand over the work, not the keys to everything.</h3>
         <p>A token carries the decryption keys, scopes, capabilities and budget for one job. Before it decrypts anything, the store checks that the token hasn't expired, may read, and covers the scope.</p>
-        <p>An agent can pass on part of what it was given, signing with its own key. Each step can only narrow what's allowed, and anyone can check the whole chain.</p>
+        <p>An agent can pass on part of what it was given, signing with its own key. Each step can only narrow what's allowed, and anyone who trusts the first key can check the whole chain. The budget is a limit for each token, not for all of them together.</p>
         <p><strong>Privacy is a setting.</strong> The same shard can be:</p>
         <ul>
           <li><span class="k">public</span><span>signed, for anyone to read and check.</span></li>
