@@ -17,6 +17,15 @@
     zeitghost_dest: "{{ zeitghost_deploy_root | default('/opt/zeitghost') }}"
 
   tasks:
+    # Before anything on the node changes, so that a lost key fails the deploy
+    # and leaves what is running alone, instead of stopping ingest later on.
+    # no_log hides the key, so the name has to say what is wrong.
+    - name: Check there is a valid ZEITGHOST_SIGNING_KEY (64 hex characters), as this node requires signing
+      ansible.builtin.assert:
+        that: (vault_zeitghost_signing_key | default('')) is regex('^\s*[0-9a-fA-F]{64}\s*$')
+      when: zeitghost_require_signing | default(0) | bool
+      no_log: true
+
     - name: Create deploy directory
       ansible.builtin.file:
         path: "{{ zeitghost_dest }}/{{ item }}"

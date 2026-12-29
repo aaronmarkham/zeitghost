@@ -260,3 +260,121 @@ def test_package_imports_from_clean_cwd(tmp_path: Path):
         f"stderr: {result.stderr}"
     )
     assert "ok" in result.stdout
+
+
+def test_essay_template_renders_standalone():
+    """The canonical-forms essay is a standalone page for spiritwriter.ai,
+    like landing.html — it must not inherit the news masthead, and its
+    interactive parts must survive Jinja rendering untouched."""
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(
+        loader=FileSystemLoader(str(REPO_ROOT / "templates")),
+        autoescape=True,
+    )
+    rendered = env.get_template("computed-not-assigned.html").render(
+        sw_core_version="0.10.1",
+        zeitghost_commit="abc1234deadbeef",
+    )
+    # A complete document, not a base.html fragment
+    assert rendered.lstrip().startswith("<!doctype html>")
+    assert "Daily Bias Index" not in rendered
+    # The measured figures the essay argues from
+    assert "114" in rendered and "200" in rendered
+    # Precomputed scorer output must pass through autoescape intact — the
+    # widget is wrong, not merely ugly, if these get mangled.
+    assert '"01234":[1.0,1]' in rendered
+    assert "leastRot" in rendered
+    # Signature row wired to the live build
+    assert "spiritwriter v0.10.1" in rendered
+    assert "commit/abc1234deadbeef" in rendered
+    assert ">abc1234<" in rendered
+    # Social preview metadata, same as landing
+    assert 'property="og:image"' in rendered
+    assert 'name="twitter:card"' in rendered
+    assert 'href="https://spiritwriter.ai/computed-not-assigned.html"' in rendered
+
+
+def test_essay_template_degrades_without_build_metadata():
+    """With no version or commit resolvable the signature row still renders,
+    without advertising a stale stand-in version."""
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(
+        loader=FileSystemLoader(str(REPO_ROOT / "templates")),
+        autoescape=True,
+    )
+    rendered = env.get_template("computed-not-assigned.html").render(
+        sw_core_version="",
+        zeitghost_commit="",
+    )
+    assert "library · spiritwriter" in rendered
+    assert "deploy · local" in rendered
+    assert "spiritwriter v" not in rendered
+
+
+def test_landing_links_the_canonical_forms_essay():
+    """The essay is only reachable from the landing page. A landing edit
+    that drops the link silently orphans a published page, so pin it —
+    along with the section that carries it and its nav entry."""
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(
+        loader=FileSystemLoader(str(REPO_ROOT / "templates")),
+        autoescape=True,
+    )
+    rendered = env.get_template("landing.html").render(
+        sw_core_version="0.10.1",
+        zeitghost_commit="abc1234deadbeef",
+    )
+    assert 'href="/computed-not-assigned.html"' in rendered
+    assert 'id="exact"' in rendered
+    assert 'href="#exact"' in rendered
+    # The guide it summarizes is linked too
+    assert "docs/canonical-forms.md" in rendered
+    # Section numbering stays contiguous after the insertion
+    for numeral in ("I.", "II.", "III.", "IV.", "V.", "VI.", "VII."):
+        assert f'<div class="roman">{numeral}</div>' in rendered, numeral
+
+
+def test_landing_keeps_the_two_measurements_apart():
+    """The resolution suite and the structural suite measure different
+    problems. They must not be welded into one combined claim."""
+    from jinja2 import Environment, FileSystemLoader
+
+    env = Environment(
+        loader=FileSystemLoader(str(REPO_ROOT / "templates")),
+        autoescape=True,
+    )
+    rendered = env.get_template("landing.html").render(
+        sw_core_version="", zeitghost_commit="",
+    )
+    # Each number stays in its own section, and the structural one says so
+    assert "auto-merge precision" in rendered
+    assert "A separate measurement from the resolution numbers above" in rendered
+
+
+def test_spiritwriter_ai_vhost_serves_its_standalone_pages():
+    """Pages published for spiritwriter.ai must be reachable on that vhost.
+
+    Its server block serves /landing.html for any URL it doesn't name, and
+    never tries $uri. So a page added to the generator is silently shadowed
+    by the landing page — a 200 with the wrong content, which is markedly
+    harder to notice than a 404. (It shipped exactly that way once.)
+
+    If you add a standalone page for spiritwriter.ai, give it a location in
+    infra/docker/nginx.conf and add it here.
+    """
+    conf = (REPO_ROOT / "infra" / "docker" / "nginx.conf").read_text()
+    # Isolate the spiritwriter.ai server block from the news one below it.
+    _, _, rest = conf.partition("server_name spiritwriter.ai")
+    block = rest.split("\nserver {")[0]
+
+    for page in ("computed-not-assigned.html",):
+        assert page in block, (
+            f"{page} is generated for spiritwriter.ai but has no nginx "
+            f"location; it will serve the landing page instead"
+        )
+        # And it must resolve to the real file, not fall through.
+        loc = block.split(page, 1)[1].split("}", 1)[0]
+        assert "$uri" in loc, f"{page} location must try $uri"
