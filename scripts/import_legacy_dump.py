@@ -44,7 +44,8 @@ from zeitghost.fetcher import Article
 from zeitghost.shards import (
     init_store, known_url_entities, is_known,
     article_to_internal_shard, article_to_sw_shard,
-    build_lineage_index, SCOPE_INTERNAL, SCOPE_SW_ARTICLE,
+    build_lineage_index, resolve_signing_seed, signing_required,
+    SCOPE_INTERNAL, SCOPE_SW_ARTICLE, SIGNING_KEY_NAME,
 )
 
 log = logging.getLogger(__name__)
@@ -140,6 +141,12 @@ def import_from_db(db_url: str, *, limit: int = 0,
 
     Returns a stats dict: {written, skipped_partial, skipped_known, total_rows}.
     """
+    # Signed like any other shard, and refused before reading anything if this
+    # node requires signing and has no valid key.
+    seed = None if dry_run else resolve_signing_seed()
+    if seed is None and not dry_run and signing_required():
+        raise RuntimeError(f"Signing is required but no valid {SIGNING_KEY_NAME} is configured.")
+
     import psycopg2
     from psycopg2.extras import RealDictCursor
 
@@ -191,8 +198,10 @@ def import_from_db(db_url: str, *, limit: int = 0,
             continue
 
         if not dry_run:
-            article_to_internal_shard(analyzed, store, lineage_index=internal_lineage)
-            article_to_sw_shard(analyzed, store, lineage_index=sw_lineage)
+            article_to_internal_shard(analyzed, store, lineage_index=internal_lineage,
+                                      signing_seed=seed)
+            article_to_sw_shard(analyzed, store, lineage_index=sw_lineage,
+                                signing_seed=seed)
 
         written += 1
         if console and written % 500 == 0:
