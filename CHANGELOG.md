@@ -2,6 +2,11 @@
 
 All notable changes to `zeitghost` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows pre-1.0 SemVer — **minor** for breaking changes, **patch** for additive/non-breaking changes.
 
+## [Unreleased]
+
+### Changed
+- The spiritwriter.ai landing page opens with provenance that relies on no outside system. It starts from what a service engineer already has (Git, log tables, tokens, hashed buckets) and where a shared platform stops working. Then it follows the README: four questions (is this the same thing, what happened, who was allowed, what did we learn), each with an example. The examples run as tests.
+
 ## [0.1.0] — 2026-05-31
 
 Initial public release. Apache-2.0, companion to [spiritwriter](https://github.com/aaronmarkham/spiritwriter-core).
